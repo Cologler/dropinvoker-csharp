@@ -1,10 +1,9 @@
-﻿using DropInvoker.Models.Configurations;
+﻿using System.Diagnostics;
+using System.Windows;
 
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.Json;
+using DropInvoker.Models.Configurations;
+
+using RLauncher.Exceptions;
 
 namespace DropInvoker.Models
 {
@@ -14,13 +13,26 @@ namespace DropInvoker.Models
 
         public Scene(SceneJson sceneInfo)
         {
-            var slots = sceneInfo.Slots ?? Array.Empty<string>();
-            foreach (var slot in slots.Take(9))
+            var slots = sceneInfo.Slots ?? [];
+
+            foreach (var slot in slots.Concat(Enumerable.Repeat<string?>(null, SlotCount)).Take(SlotCount))
             {
-                this.Slots.Add(slot is null ? LauncherViewModel.Empty : new LauncherViewModel(slot));
+                try
+                {
+                    this.Slots.Add(slot is null ? CommandViewModel.Empty : new CommandViewModel(slot));
+                }
+                catch (InvalidRLauncherConfigurationFileException exc)
+                {
+                    this.Slots.Add(CommandViewModel.Empty);
+                    var title = $"Failed to parse {exc.FileType}";
+                    var message = $"Unable parse from {exc.FileFullPath} to {exc.FileType}\nSource:\n{exc.FileContent}";
+                    MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
+
+            Debug.Assert(this.Slots.Count == SlotCount);
         }
 
-        public List<LauncherViewModel> Slots { get; } = new List<LauncherViewModel>();
+        public List<CommandViewModel> Slots { get; } = [];
     }
 }

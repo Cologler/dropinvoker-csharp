@@ -1,6 +1,6 @@
-﻿namespace RLauncher
+﻿namespace RLauncher.Abstractions
 {
-    public interface ILauncherData
+    public interface ICommandData
     {
         string? Name { get; }
 
@@ -8,12 +8,12 @@
 
         string? Runner { get; }
 
-        string? Template { get; }
-
         string?[]? Arguments { get; }
 
         string? WorkingDirectory { get; }
 
         string?[]? Accepts { get; }
+
+        bool IgnoreExitCode { get; }
     }
 }

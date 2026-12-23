@@ -3,6 +3,9 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using RLauncher;
+using RLauncher.Abstractions;
+using RLauncher.Json;
+using RLauncher.Yaml;
 
 using System;
 using System.Collections.Generic;
@@ -25,8 +28,12 @@ namespace DropInvoker
         {
             this.ServiceProvider = new ServiceCollection()
                 .UseRLauncher()
-                .AddSingleton<ITemplateLoader, TemplateLoader>()
-                .AddSingleton<IRunnerLoader, RunnerLoader>()
+                .AddJsonModule()
+                .AddYamlModule()
+                .AddSingleton<IRunnerPathEnumerator, PathEnumerator>()
+                .AddSingleton<ICommandPathEnumerator, PathEnumerator>()
+                .AddSingleton<MainViewModel>()
+                .AddSingleton<AppDirectories>()
                 .BuildServiceProvider();
 
             base.OnStartup(e);

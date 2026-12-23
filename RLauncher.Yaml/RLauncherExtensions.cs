@@ -1,33 +1,21 @@
-﻿using RLauncher.Yaml.Internal;
+﻿using Microsoft.Extensions.DependencyInjection;
+
+using RLauncher.Abstractions;
 
 using System;
-using System.Collections.Generic;
-using System.IO;
-
-using YamlDotNet.RepresentationModel;
-using YamlDotNet.Serialization;
 
 namespace RLauncher.Yaml
 {
     public static class RLauncherExtensions
     {
-        public static void LoadFromYaml(this Launcher launcher, string yamlText)
+        public static IServiceCollection AddYamlModule(this IServiceCollection services)
         {
-            if (launcher is null)
-                throw new ArgumentNullException(nameof(launcher));
+            ArgumentNullException.ThrowIfNull(services);
 
-            launcher.LoadFrom(YamlUtils.ToLauncherData(yamlText));
-        }
+            services.AddSingleton<IDocumentLoader<IRunnerData>, YamlDocumentLoader>();
+            services.AddSingleton<IDocumentLoader<ICommandData>, YamlDocumentLoader>();
 
-        public static void LoadFromYaml(this Runner runner, string yamlText)
-        {
-            if (runner is null)
-                throw new ArgumentNullException(nameof(runner));
-            if (yamlText is null)
-                throw new ArgumentNullException(nameof(yamlText));
-
-            var obj = new Deserializer().Deserialize<RunnerYaml>(yamlText);
-            runner.LoadFrom(obj);
+            return services;
         }
     }
 }
